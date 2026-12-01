@@ -52,7 +52,7 @@ export default function ContestShower({ contestId, session, onLogout }) {
   return (
     <main className="container arena">
       <aside className="card sidebar">
-        <button className={`side-btn ${selected === null ? "active" : ""}`} onClick={() => setSelected(null)}>🏠 Overview</button>
+        <button className={`side-btn ${selected === null ? "active" : ""}`} onClick={() => setSelected(null)}>Overview</button>
         <h4>Problems</h4>
         {questions.length === 0 && <p className="muted" style={{ fontSize: 14, margin: "0 8px" }}>No problems yet.</p>}
         {questions.map((q) => (
@@ -63,9 +63,9 @@ export default function ContestShower({ contestId, session, onLogout }) {
           </button>
         ))}
         <h4>Signed in</h4>
-        <div className="side-btn" style={{ cursor: "default" }}>👤 {session.username}</div>
-        <a className="side-btn" href={`/contest/${contestId}/scoreboard`} target="_blank" rel="noopener noreferrer">🏆 Scoreboard</a>
-        <button className="side-btn" onClick={onLogout}>↩ Leave contest</button>
+        <div className="side-btn" style={{ cursor: "default" }}>{session.username}</div>
+        <a className="side-btn" href={`/contest/${contestId}/scoreboard`} target="_blank" rel="noopener noreferrer">Scoreboard ↗</a>
+        <button className="side-btn" onClick={onLogout}>Leave contest</button>
       </aside>
 
       <section className="card panel">
@@ -94,7 +94,7 @@ export default function ContestShower({ contestId, session, onLogout }) {
             <span className="qid">{question.questionId}</span>
             <h1>{question.name}</h1>
             {question.conditionUrl ? (
-              <a className="btn" href={question.conditionUrl} target="_blank" rel="noopener noreferrer">📄 Open problem statement</a>
+              <a className="btn" href={question.conditionUrl} target="_blank" rel="noopener noreferrer">Open problem statement ↗</a>
             ) : (
               <p className="muted">The problem statement will be shared by the organiser.</p>
             )}

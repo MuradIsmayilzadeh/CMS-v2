@@ -62,7 +62,7 @@ export default function ContestInspectPage({ params }) {
     <main className="container page">
       <div className="row-between" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
         <Link href="/admin-dashboard" className="muted">← Dashboard</Link>
-        <Link href={`/contest/${id}/scoreboard`} className="btn btn-sm">🏆 Scoreboard</Link>
+        <Link href={`/contest/${id}/scoreboard`} className="btn btn-sm">Scoreboard</Link>
       </div>
       <div className="card panel" style={{ marginTop: 14 }}>
         <span className={`pill ${status.key}`}>{status.label}</span>

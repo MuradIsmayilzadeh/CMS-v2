@@ -1,9 +1,9 @@
-import { Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import Navbar from "./components/navbar";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
-const display = Space_Grotesk({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-display" });
+const inter = IBM_Plex_Sans({ subsets: ["latin"], weight: ["300", "400", "500", "600"] });
+const display = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata = {
   title: "CMS v2 — Contest Management System",

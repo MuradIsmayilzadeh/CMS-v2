@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, contestStatus, fmtDate } from "../../../lib/api";
 
-const medal = { 1: "🥇", 2: "🥈", 3: "🥉" };
+const medal = {};
 
 function Cell({ p }) {
   if (!p.attempts) return <td className="sb-cell muted">·</td>;
@@ -36,7 +36,7 @@ export default function Scoreboard({ params }) {
       <div className="section-head" style={{ marginTop: 14 }}>
         <div>
           <span className={`pill ${status.key}`}>{status.label}</span>
-          <h1 style={{ fontSize: "clamp(1.6rem, 4vw, 2.2rem)", margin: "10px 0 4px" }}>🏆 {contest.name}</h1>
+          <h1 style={{ fontSize: "clamp(1.6rem, 4vw, 2.2rem)", margin: "10px 0 4px" }}>{contest.name}</h1>
           <span className="muted">{fmtDate(contest.startTime)} — {fmtDate(contest.endTime)} · refreshes every 15 s</span>
         </div>
         {status.key === "live" && <Link href={`/contest/${id}`} className="btn btn-primary">Enter contest</Link>}
