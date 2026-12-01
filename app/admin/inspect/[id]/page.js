@@ -5,6 +5,33 @@ import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import { api, API_URL, contestStatus, fmtDate } from "../../../lib/api";
 
+function GradeForm({ contestId, submission, onGraded }) {
+  const graded = /^\d+$/.test(String(submission.result));
+  const [value, setValue] = useState(graded ? submission.result : "");
+  const [state, setState] = useState("");
+
+  const save = async (e) => {
+    e.preventDefault();
+    setState("saving");
+    try {
+      const r = await api(`/api/admin/contest/${contestId}/submissions/${submission._id}/grade`, { method: "POST", token: Cookies.get("adminToken"), body: { result: Number(value) } });
+      onGraded(r.result);
+      setState("saved");
+    } catch (err) {
+      setState(err.message);
+    }
+  };
+
+  return (
+    <form className="grade-form" onSubmit={save}>
+      <input type="number" min="0" max="100" value={value} onChange={(e) => { setValue(e.target.value); setState(""); }} placeholder={graded ? "" : "—"} aria-label="Score out of 100" required />
+      <span className="muted">/100</span>
+      <button className="btn btn-sm" disabled={state === "saving" || value === ""}>{state === "saved" ? "✓" : "Save"}</button>
+      {state && !["saving", "saved"].includes(state) && <small className="muted" style={{ color: "var(--danger)" }}>{state}</small>}
+    </form>
+  );
+}
+
 export default function ContestInspectPage({ params }) {
   const { id } = params;
   const router = useRouter();
@@ -33,7 +60,10 @@ export default function ContestInspectPage({ params }) {
 
   return (
     <main className="container page">
-      <Link href="/admin-dashboard" className="muted">← Dashboard</Link>
+      <div className="row-between" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <Link href="/admin-dashboard" className="muted">← Dashboard</Link>
+        <Link href={`/contest/${id}/scoreboard`} className="btn btn-sm">🏆 Scoreboard</Link>
+      </div>
       <div className="card panel" style={{ marginTop: 14 }}>
         <span className={`pill ${status.key}`}>{status.label}</span>
         <h1>{contest.name}</h1>
@@ -86,7 +116,7 @@ export default function ContestInspectPage({ params }) {
                   <td>{s.username}</td>
                   <td>{questionName(s.questionId)}</td>
                   <td>{s.submittedAt ? fmtDate(s.submittedAt) : "—"}</td>
-                  <td>{s.result}</td>
+                  <td><GradeForm contestId={contest._id} submission={s} onGraded={(result) => setContest((c) => ({ ...c, allowedUsers: c.allowedUsers.map((u) => ({ ...u, submissions: u.submissions.map((x) => (x._id === s._id ? { ...x, result } : x)) })) }))} /></td>
                   <td><a className="link" href={`${API_URL}/api/files/${encodeURIComponent(s.filePath.replace(/^files\//, ""))}`}>Download</a></td>
                 </tr>
               ))}

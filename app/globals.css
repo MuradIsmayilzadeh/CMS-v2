@@ -138,3 +138,22 @@ h1, h2, h3, .brand { font-family: var(--font-display), system-ui, sans-serif; }
 .timer-value { text-shadow: 0 0 24px rgba(63, 185, 80, .55); }
 a.contest-row:hover { box-shadow: 0 0 0 1px rgba(88, 166, 255, .35), 0 16px 40px rgba(0, 0, 0, .35); }
 ::selection { background: rgba(63, 185, 80, .35); }
+
+/* ---- Scoreboard & grading ---- */
+.table-scroll { overflow-x: auto; padding: 8px; }
+.scoreboard td, .scoreboard th { white-space: nowrap; }
+.scoreboard .center, .table .center { text-align: center; }
+.scoreboard .right, .table .right { text-align: right; }
+.sb-cell { text-align: center; font-family: var(--mono); font-weight: 700; }
+.sb-cell small { display: block; font-size: 10px; font-weight: 500; color: var(--muted); }
+.sb-cell.full { color: #7ee787; background: rgba(63, 185, 80, .1); }
+.sb-cell.partial { color: #f2cc60; background: rgba(210, 153, 34, .08); }
+.sb-cell.zero { color: #ffa198; background: rgba(248, 81, 73, .07); }
+.sb-cell.pending { color: var(--accent-2); }
+.scoreboard .total { font-size: 1.1rem; font-weight: 700; color: #fff; }
+.scoreboard tr.top-1 td { background: rgba(242, 204, 96, .06); }
+.scoreboard tr.top-1 td:first-child { box-shadow: inset 3px 0 0 #f2cc60; }
+.legend { font-size: 13px; margin: 12px 8px 4px; }
+.grade-form { display: inline-flex; gap: 6px; align-items: center; }
+.grade-form input { width: 70px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-family: var(--mono); }
+.grade-form .btn { padding: 6px 10px; }

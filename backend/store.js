@@ -78,6 +78,15 @@ function fileStore(file) {
       save(data);
       return true;
     },
+    async gradeSubmission(contestId, submissionId, result) {
+      const data = load();
+      const contest = data.contests.find((c) => c._id === contestId);
+      const sub = contest && contest.allowedUsers.flatMap((u) => u.submissions).find((s) => s._id === submissionId);
+      if (!sub) return false;
+      sub.result = result;
+      save(data);
+      return true;
+    },
   };
 }
 
@@ -111,6 +120,15 @@ async function mongoStore(uri) {
     async addSubmission(contestId, userId, submission) {
       const res = await Contests.updateOne({ _id: contestId, "allowedUsers.userId": userId }, { $push: { "allowedUsers.$.submissions": submission } });
       return res.modifiedCount > 0;
+    },
+    async gradeSubmission(contestId, submissionId, result) {
+      if (!mongoose.isValidObjectId(contestId)) return false;
+      const contest = await Contests.findById(contestId);
+      const user = contest && contest.allowedUsers.find((u) => u.submissions.id(submissionId));
+      if (!user) return false;
+      user.submissions.id(submissionId).result = result;
+      await contest.save();
+      return true;
     },
   };
 }

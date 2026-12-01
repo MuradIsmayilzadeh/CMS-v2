@@ -21,6 +21,7 @@ export default function ContestRow({ contest, href }) {
       </div>
     </>
   );
-  if (status.key === "ended" && !href) return <div className={`card contest-row ended`}>{body}</div>;
+  // finished contests open their final standings
+  if (status.key === "ended" && !href) return <Link href={`/contest/${contest._id}/scoreboard`} className="card contest-row ended" title="Final standings">{body}</Link>;
   return <Link href={href || `/contest/${contest._id}`} className={`card contest-row ${status.key}`}>{body}</Link>;
 }

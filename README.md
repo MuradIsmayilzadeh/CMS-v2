@@ -1,6 +1,6 @@
 # CMS v2 — Contest Management System
 
-A system for running programming contests. Participants log in to a contest, read the problems and upload C++ solutions before the timer runs out. Admins create contests, add problems and participants, and review submissions.
+A system for running programming contests. Participants log in to a contest, read the problems and upload C++ solutions before the timer runs out. Admins create contests, add problems and participants, and grade submissions (0–100). A public scoreboard ranks participants by their best score per problem, and finished contests open their final standings.
 
 - **Frontend:** Next.js 13 (App Router), in `/app`
 - **Backend:** Express + JWT, in `/backend`. It uses MongoDB when `MONGODB_URI` is set, and otherwise a local `data.json` file seeded with demo data.

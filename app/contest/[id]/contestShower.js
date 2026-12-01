@@ -64,6 +64,7 @@ export default function ContestShower({ contestId, session, onLogout }) {
         ))}
         <h4>Signed in</h4>
         <div className="side-btn" style={{ cursor: "default" }}>👤 {session.username}</div>
+        <a className="side-btn" href={`/contest/${contestId}/scoreboard`} target="_blank" rel="noopener noreferrer">🏆 Scoreboard</a>
         <button className="side-btn" onClick={onLogout}>↩ Leave contest</button>
       </aside>
 

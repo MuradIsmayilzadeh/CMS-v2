@@ -89,6 +89,35 @@ createStore().then((store) => {
     res.json({ message: "File submitted successfully" });
   });
 
+  // Public standings: best graded score per problem, summed. Pending submissions do not count yet.
+  app.get("/api/contest/:contestId/scoreboard", async (req, res) => {
+    const contest = await store.getContest(req.params.contestId);
+    if (!contest) return res.status(404).json({ message: "Contest not found" });
+    if (Date.now() < new Date(contest.startTime).getTime()) return res.status(403).json({ message: "The scoreboard opens when the contest starts" });
+    const questions = contest.questions || [];
+    const rows = (contest.allowedUsers || []).map((u) => {
+      const perQuestion = {};
+      let lastScored = 0;
+      for (const q of questions) {
+        const subs = u.submissions.filter((s) => s.questionId === q.questionId);
+        const graded = subs.map((s) => Number(s.result)).filter((n) => Number.isFinite(n));
+        const best = graded.length ? Math.max(...graded) : null;
+        perQuestion[q.questionId] = { best, attempts: subs.length, pending: subs.length - graded.length };
+        if (best != null) {
+          const when = subs.filter((s) => Number(s.result) === best).map((s) => new Date(s.submittedAt || 0).getTime());
+          lastScored = Math.max(lastScored, Math.min(...when));
+        }
+      }
+      const total = Object.values(perQuestion).reduce((s, p) => s + (p.best || 0), 0);
+      const solved = Object.values(perQuestion).filter((p) => p.best === 100).length;
+      return { username: u.username, total, solved, perQuestion, lastScored };
+    });
+    rows.sort((a, b) => b.total - a.total || b.solved - a.solved || a.lastScored - b.lastScored || a.username.localeCompare(b.username));
+    let rank = 0;
+    rows.forEach((r, i) => { if (i === 0 || r.total !== rows[i - 1].total || r.solved !== rows[i - 1].solved) rank = i + 1; r.rank = rank; });
+    res.json({ contest: { _id: contest._id, name: contest.name, startTime: contest.startTime, endTime: contest.endTime, questions }, rows });
+  });
+
   app.get("/api/files/:filename", (req, res) => {
     const filePath = path.join(FILES_DIR, path.basename(req.params.filename));
     if (!fs.existsSync(filePath)) return res.status(404).json({ message: "File not found" });
@@ -109,6 +138,14 @@ createStore().then((store) => {
     const contest = await store.getContest(req.params.contestId);
     if (!contest) return res.status(404).json({ message: "Contest not found" });
     res.json(contest);
+  });
+
+  app.post("/api/admin/contest/:contestId/submissions/:submissionId/grade", requireAdmin, async (req, res) => {
+    const result = Number(req.body?.result);
+    if (!Number.isFinite(result) || result < 0 || result > 100) return res.status(400).json({ message: "Score must be between 0 and 100" });
+    const ok = await store.gradeSubmission(req.params.contestId, req.params.submissionId, String(Math.round(result)));
+    if (!ok) return res.status(404).json({ message: "Submission not found" });
+    res.json({ message: "Graded", result: String(Math.round(result)) });
   });
 
   app.post("/api/admin/contests", requireAdmin, async (req, res) => {
